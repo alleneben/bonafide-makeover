@@ -35,7 +35,7 @@ declare global {
           };
         },
       ) => YTPlayer;
-      PlayerState: { PLAYING: number; ENDED: number };
+      PlayerState: { PLAYING: number; PAUSED: number; ENDED: number };
     };
     onYouTubeIframeAPIReady?: () => void;
   }
