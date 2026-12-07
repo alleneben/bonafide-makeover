@@ -7,7 +7,7 @@ import { ChristmasSpecial } from "@/components/ChristmasSpecial";
 import { FeaturedPortfolio } from "@/components/FeaturedPortfolio";
 import { PortfolioGallery } from "@/components/PortfolioGallery";
 
-const HEALING_TRACK_ID = "f1khMl3MpOY";
+const CHRISTMAS_TRACK_ID = "9DlD7-TykIU";
 
 type YTPlayer = {
   playVideo: () => void;
@@ -41,31 +41,13 @@ declare global {
   }
 }
 
-function formatTime(seconds: number) {
-  if (!Number.isFinite(seconds) || seconds < 0) return "00:00";
-  const hours = Math.floor(seconds / 3600);
-  const minutes = Math.floor((seconds % 3600) / 60);
-  const remainder = Math.floor(seconds % 60);
-  if (hours > 0) {
-    return `${hours}:${String(minutes).padStart(2, "0")}:${String(remainder).padStart(2, "0")}`;
-  }
-  return `${String(minutes).padStart(2, "0")}:${String(remainder).padStart(2, "0")}`;
-}
-
-function SoundBars({ compact = false }: { compact?: boolean }) {
+function SoundBars() {
   return (
-    <div className={`flex items-end ${compact ? "gap-[2px] h-4 px-space-xxs" : "gap-1 h-6 px-space-sm bg-surface-container rounded-lg"}`}>
-      <span className={`${compact ? "w-[2px]" : "w-[3px] h-4"} bg-secondary rounded-full wave-bar-1 ${compact ? "" : "h-4"}`} />
-      <span className={`${compact ? "w-[2px]" : "w-[3px]"} bg-secondary rounded-full wave-bar-2 ${compact ? "" : "h-2"}`} />
-      <span className={`${compact ? "w-[2px]" : "w-[3px]"} bg-secondary rounded-full wave-bar-3 ${compact ? "" : "h-5"}`} />
-      <span className={`${compact ? "w-[2px]" : "w-[3px]"} bg-secondary rounded-full wave-bar-4 ${compact ? "" : "h-3"}`} />
-      {!compact && (
-        <>
-          <span className="w-[3px] bg-secondary rounded-full wave-bar-2 h-6" />
-          <span className="w-[3px] bg-secondary rounded-full wave-bar-1 h-2" />
-          <span className="w-[3px] bg-secondary rounded-full wave-bar-3 h-4" />
-        </>
-      )}
+    <div className="flex h-4 items-end gap-[2px] px-space-xxs">
+      <span className="w-[2px] rounded-full bg-secondary wave-bar-1" />
+      <span className="w-[2px] rounded-full bg-secondary wave-bar-2" />
+      <span className="w-[2px] rounded-full bg-secondary wave-bar-3" />
+      <span className="w-[2px] rounded-full bg-secondary wave-bar-4" />
     </div>
   );
 }
@@ -119,13 +101,17 @@ function InstagramCard({
 
 export function AureliaSite() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [playing, setPlaying] = useState(true);
-  const [elapsed, setElapsed] = useState(0);
-  const [duration, setDuration] = useState(10863);
+  const [playing, setPlaying] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const playerRef = useRef<YTPlayer | null>(null);
   const wantsPlay = useRef(true);
   const userPaused = useRef(false);
+  const playingRef = useRef(false);
+
+  function markPlaying(next: boolean) {
+    playingRef.current = next;
+    setPlaying(next);
+  }
 
   function startTrack() {
     const player = playerRef.current;
@@ -133,7 +119,6 @@ export function AureliaSite() {
     player.unMute();
     player.setVolume(80);
     player.playVideo();
-    setPlaying(true);
   }
 
   useEffect(() => {
@@ -142,7 +127,7 @@ export function AureliaSite() {
       playerRef.current = new window.YT.Player("fastcar-player", {
         height: "200",
         width: "200",
-        videoId: HEALING_TRACK_ID,
+        videoId: CHRISTMAS_TRACK_ID,
         playerVars: {
           autoplay: 1,
           controls: 0,
@@ -156,16 +141,21 @@ export function AureliaSite() {
           onReady: () => {
             const iframe = playerRef.current?.getIframe?.();
             iframe?.setAttribute("allow", "autoplay; encrypted-media");
-            const length = playerRef.current?.getDuration() ?? 0;
-            if (length > 0) setDuration(length);
             startTrack();
           },
           onStateChange: (event) => {
-            const isPlaying = event.data === window.YT?.PlayerState.PLAYING;
-            if (isPlaying) setPlaying(true);
-            if (event.data === window.YT?.PlayerState.ENDED) {
-              setPlaying(false);
-              setElapsed(0);
+            const state = event.data;
+            if (state === window.YT?.PlayerState.PLAYING) {
+              if (userPaused.current) {
+                playerRef.current?.pauseVideo();
+                markPlaying(false);
+                return;
+              }
+              markPlaying(true);
+              return;
+            }
+            if (state === window.YT?.PlayerState.PAUSED || state === window.YT?.PlayerState.ENDED) {
+              markPlaying(false);
             }
           },
         },
@@ -188,7 +178,9 @@ export function AureliaSite() {
       }
     }
 
-    function resumeIfBlocked() {
+    function resumeIfBlocked(event: Event) {
+      const target = event.target;
+      if (target instanceof Element && target.closest("[data-playback]")) return;
       if (userPaused.current) return;
       startTrack();
     }
@@ -201,35 +193,21 @@ export function AureliaSite() {
     };
   }, []);
 
-  useEffect(() => {
-    if (!playing) return;
-    const timer = window.setInterval(() => {
-      const current = playerRef.current?.getCurrentTime() ?? 0;
-      const length = playerRef.current?.getDuration() ?? 0;
-      setElapsed(current);
-      if (length > 0) setDuration(length);
-    }, 500);
-    return () => window.clearInterval(timer);
-  }, [playing]);
-
   function togglePlayback() {
     const player = playerRef.current;
-    if (!player) {
-      wantsPlay.current = true;
-      setPlaying(true);
-      return;
-    }
-    if (playing) {
+    if (playingRef.current) {
       userPaused.current = true;
       wantsPlay.current = false;
-      player.pauseVideo();
-      setPlaying(false);
+      player?.pauseVideo();
+      markPlaying(false);
       return;
     }
     userPaused.current = false;
     wantsPlay.current = true;
+    if (!player) return;
+    player.unMute();
+    player.setVolume(80);
     player.playVideo();
-    setPlaying(true);
   }
 
   useEffect(() => {
@@ -470,46 +448,6 @@ export function AureliaSite() {
           </section>
 
           <ChristmasSpecial />
-
-          <section className="w-full px-margin-mobile lg:px-margin-desktop py-space-xs">
-            <div className="max-w-[1360px] mx-auto bg-surface-container-low rounded-xl p-space-md lg:p-space-lg shadow-sm flex flex-col md:flex-row items-center justify-between gap-space-md">
-              <div className="flex items-center gap-space-md w-full md:w-auto">
-                <div className="relative w-12 h-12 rounded-lg bg-surface-container-highest flex items-center justify-center text-secondary shadow-sm flex-shrink-0">
-                  <span className="material-symbols-outlined text-[26px]">graphic_eq</span>
-                  <div className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-secondary ring-2 ring-surface" />
-                </div>
-                <div className="flex flex-col">
-                  <div className="flex items-center gap-2">
-                    <span className="font-label-caps text-[10px] uppercase text-secondary tracking-widest">Studio Playlist</span>
-                    <span className="inline-block px-1.5 py-0.5 rounded text-[9px] font-label-caps uppercase bg-secondary-container text-on-secondary-container">
-                      Soft Instrumental
-                    </span>
-                  </div>
-                  <span className="font-title-editorial text-title-editorial text-on-surface">Healing In His Presence</span>
-                  <span className="font-body-sm text-[12px] text-on-surface-variant">
-                    Christian piano for a calm bridal chair
-                  </span>
-                </div>
-              </div>
-              <div className="flex w-full flex-wrap items-center justify-between gap-3 md:w-auto md:justify-end md:gap-space-lg">
-                <div className={playing ? "" : "opacity-30 wave-paused"}>
-                  <SoundBars />
-                </div>
-                <span className="font-label-caps text-[11px] text-on-surface-variant font-mono">
-                  {formatTime(elapsed)} / {formatTime(duration)}
-                </span>
-                <button
-                  className="inline-flex items-center gap-space-xs px-space-md py-space-xs bg-primary text-on-primary rounded-lg font-label-caps text-label-caps uppercase tracking-wider hover:bg-inverse-surface transition-all shadow-sm"
-                  type="button"
-                  onClick={togglePlayback}
-                >
-                  <span className="material-symbols-outlined text-[16px]">{playing ? "pause" : "play_arrow"}</span>
-                  <span className="hidden sm:inline">{playing ? "Playing" : "Paused"}</span>
-                  <span className="sm:hidden">{playing ? "On" : "Play"}</span>
-                </button>
-              </div>
-            </div>
-          </section>
 
           <FeaturedPortfolio />
 
@@ -814,21 +752,25 @@ export function AureliaSite() {
         <div id="fastcar-player" />
       </div>
 
-      <aside className="fixed bottom-3 left-3 right-3 z-40 flex max-w-full items-center gap-2 rounded-full bg-surface-container-low/90 px-3 py-2 shadow-[0_16px_36px_rgba(32,26,23,0.08)] backdrop-blur-xl sm:bottom-space-lg sm:left-auto sm:right-space-lg sm:w-auto sm:gap-space-sm sm:px-space-md">
+      <aside
+        data-playback
+        className="fixed bottom-3 left-3 right-3 z-40 flex max-w-full items-center gap-2 rounded-full bg-surface-container-low/90 px-3 py-2 shadow-[0_16px_36px_rgba(32,26,23,0.08)] backdrop-blur-xl sm:bottom-space-lg sm:left-auto sm:right-space-lg sm:w-auto sm:gap-space-sm sm:px-space-md"
+      >
         <div className={`w-7 h-7 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-container ${playing ? "animate-spin-slow" : ""}`}>
           <span className="material-symbols-outlined text-[14px]">album</span>
         </div>
         <div className="flex min-w-0 flex-1 flex-col sm:flex-none">
           <span className="font-label-caps text-[9px] uppercase tracking-wider text-secondary">Now Playing</span>
-          <span className="max-w-[9.5rem] truncate font-body-sm text-[11px] text-on-surface sm:max-w-none">Healing In His Presence</span>
+          <span className="max-w-[9.5rem] truncate font-body-sm text-[11px] text-on-surface sm:max-w-none">Christmas Carols</span>
         </div>
         <div className={playing ? "" : "opacity-30 wave-paused"}>
-          <SoundBars compact />
+          <SoundBars />
         </div>
         <button
-          aria-label="Soundtrack playback control"
+          aria-label={playing ? "Pause soundtrack" : "Play soundtrack"}
           className="w-7 h-7 rounded-full bg-primary text-on-primary flex items-center justify-center hover:bg-inverse-surface hover:text-inverse-on-surface transition-colors"
           type="button"
+          onPointerDown={(event) => event.stopPropagation()}
           onClick={togglePlayback}
         >
           <span className="material-symbols-outlined text-[15px]">{playing ? "pause" : "play_arrow"}</span>
