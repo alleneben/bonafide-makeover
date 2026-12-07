@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { nav, services, site, testimonials } from "@/lib/content";
 import { images } from "@/lib/images";
+import { ChristmasSpecial } from "@/components/ChristmasSpecial";
 import { FeaturedPortfolio } from "@/components/FeaturedPortfolio";
 import { PortfolioGallery } from "@/components/PortfolioGallery";
 
@@ -256,6 +257,14 @@ export function AureliaSite() {
   return (
     <>
       <header className="fixed top-0 left-0 right-0 z-50 bg-surface/85 backdrop-blur-xl shadow-[0_1px_12px_rgba(32,26,23,0.03)]">
+        <a
+          className="flex h-9 w-full items-center justify-center bg-[#3c1418] px-4 text-center font-label-caps text-[10px] uppercase tracking-[0.14em] text-[#f6ead2] sm:text-[11px] sm:tracking-[0.18em]"
+          href="#christmas"
+          onClick={closeMenu}
+        >
+          <span className="sm:hidden">30% off · Open this Christmas</span>
+          <span className="hidden sm:inline">Christmas special · 30% off services · Open 7–31 December</span>
+        </a>
         <div className="mx-auto flex h-16 max-w-[1360px] items-center justify-between gap-3 px-4 sm:h-20 sm:px-margin-mobile lg:px-margin-desktop">
           <a className="flex min-w-0 items-center gap-2 sm:gap-space-sm" href="#about" onClick={closeMenu}>
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary font-title-editorial text-sm italic text-on-primary">
@@ -270,7 +279,7 @@ export function AureliaSite() {
               </span>
             </span>
           </a>
-          <nav className="hidden items-center gap-space-lg xl:flex">
+          <nav className="hidden min-w-0 items-center gap-space-sm xl:flex 2xl:gap-space-md">
             {nav.map((link) => (
               <a
                 key={link.label}
@@ -288,7 +297,7 @@ export function AureliaSite() {
           </nav>
           <div className="flex shrink-0 items-center gap-2 sm:gap-space-md">
             <a
-              className="hidden items-center gap-space-xxs font-label-sm text-label-sm text-on-surface-variant transition-colors hover:text-secondary xl:flex"
+              className="hidden items-center gap-space-xxs font-label-sm text-label-sm text-on-surface-variant transition-colors hover:text-secondary 2xl:flex"
               href={site.instagramUrl}
               rel="noopener noreferrer"
               target="_blank"
@@ -358,7 +367,7 @@ export function AureliaSite() {
         )}
       </header>
 
-      <main className="w-full bg-surface pt-16 sm:pt-20 min-h-[calc(100vh-64px)] sm:min-h-[calc(100vh-80px)]">
+      <main className="w-full bg-surface pt-[6.25rem] sm:pt-[7.25rem] min-h-[calc(100vh-6.25rem)] sm:min-h-[calc(100vh-7.25rem)]">
         <div className="flex flex-col w-full selection:bg-secondary-container selection:text-on-secondary-container overflow-hidden">
           <section className="relative w-full px-margin-mobile lg:px-margin-desktop pt-space-xl lg:pt-space-2xl pb-space-3xl" id="about">
             <div className="absolute top-10 left-1/4 w-[480px] h-[480px] bg-secondary-fixed-dim/20 rounded-full blur-[120px] pointer-events-none -z-10" />
@@ -368,7 +377,7 @@ export function AureliaSite() {
                 <div className="inline-flex max-w-full items-center gap-space-xs self-start rounded-full bg-surface-container-high/70 px-space-sm py-space-xxs shadow-sm">
                   <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-secondary" />
                   <span className="font-label-caps text-[10px] uppercase leading-snug tracking-widest text-on-surface-variant sm:text-label-caps">
-                    Kumasi · Near KNUST
+                    Open this Christmas · Kumasi
                   </span>
                 </div>
                 <div className="space-y-space-xs">
@@ -459,6 +468,8 @@ export function AureliaSite() {
               </div>
             </div>
           </section>
+
+          <ChristmasSpecial />
 
           <section className="w-full px-margin-mobile lg:px-margin-desktop py-space-xs">
             <div className="max-w-[1360px] mx-auto bg-surface-container-low rounded-xl p-space-md lg:p-space-lg shadow-sm flex flex-col md:flex-row items-center justify-between gap-space-md">
@@ -763,6 +774,8 @@ export function AureliaSite() {
                             <option>Traditional ceremony</option>
                             <option>Engagement / portraits</option>
                             <option>Occasion / soft glam</option>
+                            <option>Christmas sew-in</option>
+                            <option>Frontal or wig install</option>
                           </select>
                         </div>
                       </div>
@@ -835,6 +848,7 @@ export function AureliaSite() {
               </span>
             </div>
             <div className="flex flex-wrap items-center gap-space-xl font-headline-sm text-headline-sm text-on-surface opacity-75">
+              <span className="italic text-[#6f1d2a]">Christmas</span>
               <span className="italic">Bridal</span>
               <span className="font-serif tracking-tighter">TRADITIONAL</span>
               <span className="font-serif tracking-widest text-title-editorial">SOFT GLAM</span>
@@ -867,6 +881,9 @@ export function AureliaSite() {
             <div className="md:col-span-2 flex flex-col gap-space-sm">
               <span className="font-label-caps text-label-caps uppercase text-on-surface tracking-widest">Explore</span>
               <div className="flex flex-col space-y-space-xxs">
+                <a className="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" href="#christmas">
+                  Christmas
+                </a>
                 <a className="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" href="#portfolio">
                   Portfolio
                 </a>

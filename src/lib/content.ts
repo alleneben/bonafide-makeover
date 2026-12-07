@@ -16,12 +16,43 @@ export const site = {
 } as const;
 
 export const nav = [
+  { href: "#christmas", label: "Christmas" },
   { href: "#portfolio", label: "Portfolio", current: true },
   { href: "#services", label: "Services" },
   { href: "#about", label: "About" },
   { href: "#location", label: "Location" },
   { href: "#book", label: "Book" },
 ] as const;
+
+export const christmas = {
+  salon: "Bonafide Kare Salon",
+  dates: "7–31 December",
+  discount: "30%",
+  services: ["Revamping", "Wig Making", "Frontal Installations"],
+  products: "30% off some of our cosmetic products",
+  packages: [
+    {
+      title: "Hair + workmanship",
+      price: "GHC 500",
+      detail: "Special sew-in package",
+    },
+    {
+      title: "Bring your own hair",
+      price: "GHC 300",
+      detail: "Workmanship only",
+    },
+  ],
+  hours: [
+    { days: "Monday – Saturday", time: "9:00 AM – 6:00 PM" },
+    { days: "Sundays", time: "4:00 PM – 6:00 PM" },
+  ],
+  phoneDisplay: "055 443 5360",
+  phoneHref: "tel:+233554435360",
+  instagram: "@bonafidekare",
+  instagramUrl: "https://instagram.com/bonafidekare",
+  tiktok: "@bonafidekare_salon",
+  tiktokUrl: "https://www.tiktok.com/@bonafidekare_salon",
+} as const;
 
 export const services = [
   {
