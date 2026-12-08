@@ -317,20 +317,31 @@ export function AureliaSite() {
             </span>
           </a>
           <nav className="hidden min-w-0 items-center gap-space-sm xl:flex 2xl:gap-space-md">
-            {nav.map((link) => (
-              <a
-                key={link.label}
-                aria-current={"current" in link && link.current ? "page" : undefined}
-                className={
-                  "current" in link && link.current
-                    ? "relative py-space-xs uppercase text-primary font-medium after:absolute after:bottom-0 after:left-0 after:h-[1px] after:w-full after:bg-secondary after:transition-all"
-                    : "relative py-space-xs font-label-caps text-label-caps uppercase text-on-surface-variant transition-colors after:absolute after:bottom-0 after:left-0 after:h-[1px] after:w-0 after:bg-secondary after:transition-all hover:text-on-surface hover:after:w-full"
-                }
-                href={link.href}
-              >
-                {link.label}
-              </a>
-            ))}
+            {nav.map((link) =>
+              link.href === "#book" ? (
+                <button
+                  key={link.label}
+                  className="relative bg-transparent py-space-xs font-label-caps text-label-caps uppercase text-on-surface-variant transition-colors after:absolute after:bottom-0 after:left-0 after:h-[1px] after:w-0 after:bg-secondary after:transition-all hover:text-on-surface hover:after:w-full"
+                  popoverTarget="book-choice"
+                  type="button"
+                >
+                  {link.label}
+                </button>
+              ) : (
+                <a
+                  key={link.label}
+                  aria-current={"current" in link && link.current ? "page" : undefined}
+                  className={
+                    "current" in link && link.current
+                      ? "relative py-space-xs uppercase text-primary font-medium after:absolute after:bottom-0 after:left-0 after:h-[1px] after:w-full after:bg-secondary after:transition-all"
+                      : "relative py-space-xs font-label-caps text-label-caps uppercase text-on-surface-variant transition-colors after:absolute after:bottom-0 after:left-0 after:h-[1px] after:w-0 after:bg-secondary after:transition-all hover:text-on-surface hover:after:w-full"
+                  }
+                  href={link.href}
+                >
+                  {link.label}
+                </a>
+              ),
+            )}
           </nav>
           <div className="flex shrink-0 items-center gap-2 sm:gap-space-md">
             <a
@@ -368,16 +379,28 @@ export function AureliaSite() {
         {menuOpen && (
           <nav className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-outline-variant/40 bg-surface px-4 py-4 xl:hidden">
             <div className="flex flex-col">
-              {nav.map((link) => (
-                <a
-                  key={link.label}
-                  className="border-b border-outline-variant/30 py-4 font-label-caps text-label-caps uppercase tracking-widest text-on-surface"
-                  href={link.href}
-                  onClick={closeMenu}
-                >
-                  {link.label}
-                </a>
-              ))}
+              {nav.map((link) =>
+                link.href === "#book" ? (
+                  <button
+                    key={link.label}
+                    className="border-b border-outline-variant/30 bg-transparent py-4 text-left font-label-caps text-label-caps uppercase tracking-widest text-on-surface"
+                    popoverTarget="book-choice"
+                    type="button"
+                    onClick={closeMenu}
+                  >
+                    {link.label}
+                  </button>
+                ) : (
+                  <a
+                    key={link.label}
+                    className="border-b border-outline-variant/30 py-4 font-label-caps text-label-caps uppercase tracking-widest text-on-surface"
+                    href={link.href}
+                    onClick={closeMenu}
+                  >
+                    {link.label}
+                  </a>
+                ),
+              )}
             </div>
             <a
               className="mt-4 flex items-center gap-2 font-label-sm text-label-sm text-on-surface-variant"
@@ -541,13 +564,14 @@ export function AureliaSite() {
                   </div>
                 ))}
               </div>
-              <a
-                className="self-start inline-flex items-center gap-space-xs font-label-caps text-label-caps uppercase tracking-wider text-secondary hover:text-on-surface transition-colors"
-                href="#book"
+              <button
+                className="inline-flex items-center gap-space-xs self-start bg-transparent font-label-caps text-label-caps uppercase tracking-wider text-secondary transition-colors hover:text-on-surface"
+                popoverTarget="book-choice"
+                type="button"
               >
                 <span>Check your date</span>
                 <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
-              </a>
+              </button>
             </div>
           </section>
 
@@ -826,9 +850,13 @@ export function AureliaSite() {
                 <a className="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" href="#location">
                   Location
                 </a>
-                <a className="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" href="#book">
+                <button
+                  className="bg-transparent text-left font-body-sm text-body-sm text-on-surface-variant transition-colors hover:text-on-surface"
+                  popoverTarget="book-choice"
+                  type="button"
+                >
                   Book
-                </a>
+                </button>
               </div>
             </div>
             <div className="md:col-span-3 flex flex-col gap-space-sm">
