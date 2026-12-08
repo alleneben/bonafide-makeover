@@ -4,6 +4,9 @@ export const site = {
   tagline: "Bridal & occasion makeup · Kumasi",
   phone: "+233 554435360",
   phoneHref: "tel:+233554435360",
+  whatsappHref:
+    "https://wa.me/233554435360?text=" +
+    encodeURIComponent("Hello Bonafide Makeover, I would like to book a date."),
   email: "dianawalter@bonafidemakeover.com",
   emailHref: "mailto:dianawalter@bonafidemakeover.com",
   instagram: "@bonafide_makeover",

@@ -67,6 +67,33 @@
   animation: soundwave 0.9s ease-in-out 0.1s infinite;
 }
 
+.book-sheet {
+  position: fixed;
+  inset: auto 0 0 0;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  overflow: visible;
+}
+
+.book-sheet::backdrop {
+  background: rgba(28, 16, 14, 0.42);
+}
+
+@media (min-width: 640px) {
+  .book-sheet {
+    inset: 0;
+    width: fit-content;
+    height: fit-content;
+    margin: auto;
+  }
+}
+
 .material-symbols-outlined {
   font-variation-settings:
     "FILL" 0,

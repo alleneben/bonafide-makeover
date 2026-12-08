@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { nav, services, site, testimonials } from "@/lib/content";
 import { images } from "@/lib/images";
 import { ChristmasSpecial } from "@/components/ChristmasSpecial";
@@ -99,10 +99,74 @@ function InstagramCard({
   );
 }
 
+function BookChoices() {
+  const row =
+    "group flex items-center gap-4 rounded-2xl border border-[#e6d5b4]/80 bg-white px-4 py-3.5 transition-colors hover:border-[#c4a574]";
+
+  return (
+    <div className="flex flex-col gap-3">
+      <a className={row} href={site.phoneHref}>
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#3c1418] text-[#f6ead2]">
+          <span className="material-symbols-outlined text-[20px]">call</span>
+        </span>
+        <span className="min-w-0">
+          <span className="block font-label-caps text-[10px] uppercase tracking-[0.22em] text-[#8a6232]">Call</span>
+          <span className="mt-1 block font-title-editorial text-[1.15rem] italic leading-none text-[#3c1418]">
+            {site.phone}
+          </span>
+        </span>
+        <span className="material-symbols-outlined ml-auto text-[18px] text-[#c4a574] transition-transform group-hover:translate-x-0.5">
+          arrow_forward
+        </span>
+      </a>
+      <a className={row} href={site.whatsappHref} rel="noopener noreferrer" target="_blank">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#075E54] text-white">
+          <span className="material-symbols-outlined text-[20px]">chat</span>
+        </span>
+        <span className="min-w-0">
+          <span className="block font-label-caps text-[10px] uppercase tracking-[0.22em] text-[#8a6232]">WhatsApp</span>
+          <span className="mt-1 block font-title-editorial text-[1.15rem] italic leading-none text-[#3c1418]">
+            Message the studio
+          </span>
+        </span>
+        <span className="material-symbols-outlined ml-auto text-[18px] text-[#c4a574] transition-transform group-hover:translate-x-0.5">
+          arrow_forward
+        </span>
+      </a>
+    </div>
+  );
+}
+
+function BookChoicePopover() {
+  return (
+    <div className="book-sheet" id="book-choice" popover="auto">
+      <div className="rounded-t-[1.75rem] border border-[#e6d5b4] bg-[#fbf6ef] px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-18px_50px_rgba(32,26,23,0.16)] sm:w-[26rem] sm:rounded-[1.75rem] sm:px-7 sm:pb-7 sm:pt-6 sm:shadow-[0_24px_60px_rgba(32,26,23,0.18)]">
+        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-[#e4c98a] sm:hidden" aria-hidden />
+        <div className="mb-5 flex items-start justify-between gap-4">
+          <div>
+            <p className="font-label-caps text-[10px] uppercase tracking-[0.28em] text-[#8a6232]">Book now</p>
+            <h2 className="mt-2 font-title-editorial text-[1.85rem] italic leading-[1.05] text-[#3c1418]">
+              How would you like to reach us?
+            </h2>
+          </div>
+          <button
+            aria-label="Close"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#e6d5b4] text-[#3c1418]"
+            popoverTarget="book-choice"
+            type="button"
+          >
+            <span className="material-symbols-outlined text-[18px]">close</span>
+          </button>
+        </div>
+        <BookChoices />
+      </div>
+    </div>
+  );
+}
+
 export function AureliaSite() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [playing, setPlaying] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
   const playerRef = useRef<YTPlayer | null>(null);
   const wantsPlay = useRef(true);
   const userPaused = useRef(false);
@@ -227,11 +291,6 @@ export function AureliaSite() {
     setMenuOpen(false);
   }
 
-  function onReserve(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setSubmitted(true);
-  }
-
   return (
     <>
       <header className="fixed top-0 left-0 right-0 z-50 bg-surface/85 backdrop-blur-xl shadow-[0_1px_12px_rgba(32,26,23,0.03)]">
@@ -283,12 +342,13 @@ export function AureliaSite() {
               <span className="material-symbols-outlined text-[16px]">photo_camera</span>
               <span>{site.instagram}</span>
             </a>
-            <a
+            <button
               className="hidden items-center justify-center rounded-lg bg-primary px-space-md py-space-xs font-label-caps text-label-caps uppercase tracking-wider text-on-primary shadow-[0_4px_14px_rgba(0,0,0,0.06)] transition-all hover:-translate-y-[1px] hover:bg-inverse-surface hover:text-inverse-on-surface xl:inline-flex"
-              href="#book"
+              popoverTarget="book-choice"
+              type="button"
             >
               Book Now
-            </a>
+            </button>
             <img
               alt="Bonafide Makeover"
               className="hidden h-8 w-8 rounded-full object-cover shadow-[0_0_0_1px_rgba(118,89,55,0.2)] sm:block"
@@ -334,24 +394,25 @@ export function AureliaSite() {
             >
               {site.phone}
             </a>
-            <a
+            <button
               className="mt-5 flex w-full items-center justify-center rounded-lg bg-primary px-space-md py-4 font-label-caps text-label-caps uppercase tracking-wider text-on-primary"
-              href="#book"
+              popoverTarget="book-choice"
+              type="button"
               onClick={closeMenu}
             >
               Book Now
-            </a>
+            </button>
           </nav>
         )}
       </header>
 
       <main className="w-full bg-surface pt-[6.25rem] sm:pt-[7.25rem] min-h-[calc(100vh-6.25rem)] sm:min-h-[calc(100vh-7.25rem)]">
         <div className="flex flex-col w-full selection:bg-secondary-container selection:text-on-secondary-container overflow-hidden">
-          <section className="relative w-full px-margin-mobile lg:px-margin-desktop pt-space-xl lg:pt-space-2xl pb-space-3xl" id="about">
+          <section className="relative w-full px-margin-mobile lg:px-margin-desktop pt-space-md lg:pt-space-2xl pb-space-xl lg:pb-space-3xl" id="about">
             <div className="absolute top-10 left-1/4 w-[480px] h-[480px] bg-secondary-fixed-dim/20 rounded-full blur-[120px] pointer-events-none -z-10" />
             <div className="absolute bottom-0 right-10 w-[540px] h-[540px] bg-tertiary-fixed/30 rounded-full blur-[140px] pointer-events-none -z-10" />
             <div className="max-w-[1360px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-center">
-              <div className="lg:col-span-7 flex flex-col justify-center order-2 lg:order-1 space-y-space-lg">
+              <div className="lg:col-span-7 flex flex-col justify-center order-2 lg:order-1 space-y-4 lg:space-y-space-lg">
                 <div className="inline-flex max-w-full items-center gap-space-xs self-start rounded-full bg-surface-container-high/70 px-space-sm py-space-xxs shadow-sm">
                   <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-secondary" />
                   <span className="font-label-caps text-[10px] uppercase leading-snug tracking-widest text-on-surface-variant sm:text-label-caps">
@@ -367,16 +428,17 @@ export function AureliaSite() {
                     lasts from <span className="italic font-normal text-secondary">vow</span> to reception.
                   </h1>
                 </div>
-                <p className="font-body-lg text-body-lg text-on-surface-variant max-w-xl">
+                <p className="max-w-xl font-body-md text-[15px] leading-6 text-on-surface-variant lg:font-body-lg lg:text-body-lg">
                   Bridal, traditional, and occasion makeup for Kumasi women who want polished skin, defined eyes, and a finish that holds through heat, tears, and every photo.
                 </p>
                 <div className="pt-space-xs flex flex-wrap items-center gap-space-md">
-                  <a
+                  <button
                     className="inline-flex items-center justify-center px-space-xl py-space-sm bg-primary text-on-primary font-label-caps text-label-caps uppercase tracking-wider rounded-lg shadow-md hover:bg-inverse-surface hover:text-inverse-on-surface transform hover:-translate-y-[2px] transition-all"
-                    href="#book"
+                    popoverTarget="book-choice"
+                    type="button"
                   >
                     Book Your Date
-                  </a>
+                  </button>
                   <a
                     className="inline-flex items-center gap-space-xs px-space-lg py-space-sm bg-surface-container text-on-surface font-label-caps text-label-caps uppercase tracking-wider rounded-lg hover:bg-surface-container-high transition-all"
                     href="#portfolio"
@@ -410,14 +472,14 @@ export function AureliaSite() {
               </div>
 
               <div className="lg:col-span-5 order-1 lg:order-2 relative">
-                <div className="relative w-full aspect-[4/5] rounded-xl overflow-hidden shadow-xl bg-surface-container">
+                <div className="relative h-[32vh] min-h-[200px] max-h-[240px] w-full overflow-hidden rounded-xl bg-surface-container shadow-xl sm:aspect-[4/5] sm:h-auto sm:max-h-none">
                   <img
                     alt="Bonafide Makeover editorial makeup portrait"
                     className="w-full h-full object-cover object-center transform hover:scale-105 transition-transform duration-700 ease-out"
                     src={images.portrait}
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-primary/70 via-transparent to-transparent opacity-80 pointer-events-none" />
-                  <div className="absolute bottom-space-md left-space-md right-space-md text-on-primary">
+                  <div className="absolute bottom-space-md left-space-md right-space-md hidden text-on-primary sm:block">
                     <span className="font-label-caps text-[10px] uppercase tracking-widest text-secondary-fixed">Makeup Artist · Kumasi</span>
                     <p className="font-title-editorial text-title-editorial italic leading-tight">Bonafide Makeover</p>
                     <span className="font-body-sm text-body-sm text-surface-dim">Kumasi studio · near KNUST</span>
@@ -624,8 +686,8 @@ export function AureliaSite() {
             </div>
           </section>
 
-          <section className="w-full px-margin-mobile lg:px-margin-desktop py-space-3xl" id="book">
-            <div className="max-w-[1360px] mx-auto bg-surface-container-high/60 rounded-2xl p-space-xl lg:p-space-3xl shadow-lg relative overflow-hidden">
+          <section className="w-full px-margin-mobile lg:px-margin-desktop py-space-xl lg:py-space-3xl" id="book">
+            <div className="max-w-[1360px] mx-auto bg-surface-container-high/60 rounded-2xl p-5 sm:p-space-lg lg:p-space-3xl shadow-lg relative overflow-hidden">
               <div className="absolute top-0 right-0 w-96 h-96 bg-secondary-container/30 rounded-full blur-[90px] pointer-events-none" />
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-start relative z-10">
                 <div className="lg:col-span-5 space-y-space-md">
@@ -637,7 +699,7 @@ export function AureliaSite() {
                     Secure your bridal morning
                   </h2>
                   <p className="font-body-md text-body-md text-on-surface-variant">
-                    Weekend dates fill quickly. Send your event date, venue, and look preference — you will get a confirmation call on {site.phone}.
+                    Weekend dates fill quickly. Call the studio, or send a note on WhatsApp.
                   </p>
                   <div className="space-y-space-xs pt-space-xs font-body-sm text-body-sm text-on-surface">
                     {[
@@ -660,93 +722,22 @@ export function AureliaSite() {
                   </div>
                 </div>
 
-                <div className="lg:col-span-7 bg-surface-container-lowest p-space-lg lg:p-space-xl rounded-xl shadow-md">
-                  {submitted ? (
-                    <p className="font-title-editorial text-title-editorial italic text-on-surface">
-                      Thank you. Your booking request is with Bonafide Makeover. Expect a confirmation call soon.
+                <div className="lg:col-span-7 flex flex-col justify-center gap-4 rounded-2xl border border-[#e6d5b4]/70 bg-[#fbf6ef] p-5 shadow-sm sm:p-space-lg">
+                  <div>
+                    <p className="font-label-caps text-[10px] uppercase tracking-[0.28em] text-[#8a6232]">Choose how to book</p>
+                    <p className="mt-2 font-title-editorial text-[1.65rem] italic leading-tight text-[#3c1418]">
+                      Call, or send a WhatsApp.
                     </p>
-                  ) : (
-                    <form className="space-y-space-md" onSubmit={onReserve}>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
-                        <div className="space-y-1">
-                          <label className="font-label-caps text-label-caps uppercase text-on-surface-variant">Full Name *</label>
-                          <input
-                            className="w-full bg-surface-container-low px-space-md py-space-sm rounded font-body-md text-body-md text-on-surface focus:outline-none focus:ring-1 focus:ring-secondary"
-                            placeholder="Ama Serwaa"
-                            required
-                            type="text"
-                          />
-                        </div>
-                        <div className="space-y-1">
-                          <label className="font-label-caps text-label-caps uppercase text-on-surface-variant">Phone Number *</label>
-                          <input
-                            className="w-full bg-surface-container-low px-space-md py-space-sm rounded font-body-md text-body-md text-on-surface focus:outline-none focus:ring-1 focus:ring-secondary"
-                            placeholder="055 000 0000"
-                            required
-                            type="tel"
-                          />
-                        </div>
-                      </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-space-md">
-                        <div className="space-y-1">
-                          <label className="font-label-caps text-label-caps uppercase text-on-surface-variant">Event Date *</label>
-                          <input
-                            className="w-full bg-surface-container-low px-space-md py-space-sm rounded font-body-md text-body-md text-on-surface focus:outline-none focus:ring-1 focus:ring-secondary"
-                            required
-                            type="date"
-                          />
-                        </div>
-                        <div className="space-y-1">
-                          <label className="font-label-caps text-label-caps uppercase text-on-surface-variant">Venue in Kumasi</label>
-                          <input
-                            className="w-full bg-surface-container-low px-space-md py-space-sm rounded font-body-md text-body-md text-on-surface focus:outline-none focus:ring-1 focus:ring-secondary"
-                            placeholder="Home, church, or hotel"
-                            type="text"
-                          />
-                        </div>
-                        <div className="space-y-1">
-                          <label className="font-label-caps text-label-caps uppercase text-on-surface-variant">Service</label>
-                          <select className="w-full bg-surface-container-low px-space-md py-space-sm rounded font-body-md text-body-md text-on-surface focus:outline-none focus:ring-1 focus:ring-secondary">
-                            <option>Bridal makeup</option>
-                            <option>Bridal party</option>
-                            <option>Traditional ceremony</option>
-                            <option>Engagement / portraits</option>
-                            <option>Occasion / soft glam</option>
-                            <option>Christmas sew-in</option>
-                            <option>Frontal or wig install</option>
-                          </select>
-                        </div>
-                      </div>
-                      <div className="space-y-1">
-                        <label className="font-label-caps text-label-caps uppercase text-on-surface-variant">Look notes</label>
-                        <textarea
-                          className="w-full bg-surface-container-low px-space-md py-space-sm rounded font-body-md text-body-md text-on-surface focus:outline-none focus:ring-1 focus:ring-secondary"
-                          placeholder="Share gown or kente colours, preferred finish (soft / glam), and whether you need the studio or a home call..."
-                          rows={3}
-                        />
-                      </div>
-                      <div className="flex flex-col items-center gap-4 border-t border-outline-variant/40 pt-4">
-                        <div className="flex items-center gap-2">
-                          <input className="rounded accent-secondary" id="ndaCheck" type="checkbox" />
-                          <label className="font-body-sm text-[12px] text-on-surface-variant" htmlFor="ndaCheck">
-                            I need a home call in Kumasi
-                          </label>
-                        </div>
-                        <button
-                          className="inline-flex items-center justify-center rounded-full bg-primary px-4 py-2 font-label-caps text-[10px] uppercase tracking-[0.16em] text-on-primary shadow-[0_1px_8px_rgba(0,0,0,0.08)] transition-colors hover:bg-inverse-surface"
-                          type="submit"
-                        >
-                          Submit request
-                        </button>
-                      </div>
-                    </form>
-                  )}
+                  </div>
+                  <BookChoices />
                 </div>
               </div>
             </div>
           </section>
         </div>
       </main>
+
+      <BookChoicePopover />
 
       <div className="pointer-events-none fixed -left-[9999px] top-0 h-[200px] w-[200px]" aria-hidden>
         <div id="fastcar-player" />
@@ -843,7 +834,7 @@ export function AureliaSite() {
             <div className="md:col-span-3 flex flex-col gap-space-sm">
               <span className="font-label-caps text-label-caps uppercase text-on-surface tracking-widest">Contact</span>
               <p className="font-body-sm text-body-sm text-on-surface-variant">
-                Call or send your date to reserve a bridal morning.
+                Call or WhatsApp to reserve a bridal morning.
               </p>
               <div className="flex flex-col gap-space-xs pt-space-xxs">
                 <a className="font-body-md text-body-md text-on-surface hover:text-secondary transition-colors underline decoration-secondary-container" href={site.emailHref}>
@@ -861,9 +852,13 @@ export function AureliaSite() {
               <a className="font-label-caps text-label-caps uppercase text-on-surface-variant hover:text-on-surface transition-colors" href={site.instagramUrl} rel="noopener noreferrer" target="_blank">
                 Instagram
               </a>
-              <a className="font-label-caps text-label-caps uppercase text-secondary hover:text-on-surface transition-colors" href="#book">
+              <button
+                className="font-label-caps text-label-caps uppercase text-secondary hover:text-on-surface transition-colors"
+                popoverTarget="book-choice"
+                type="button"
+              >
                 Book Now
-              </a>
+              </button>
             </div>
           </div>
         </div>
