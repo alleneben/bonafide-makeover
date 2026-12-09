@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { nav, services, site, testimonials } from "@/lib/content";
 import { images } from "@/lib/images";
 import { ChristmasSpecial } from "@/components/ChristmasSpecial";
@@ -137,26 +137,66 @@ function BookChoices() {
   );
 }
 
-function BookChoicePopover() {
+function BookButton({
+  className,
+  children,
+  onBook,
+}: {
+  className?: string;
+  children: ReactNode;
+  onBook: () => void;
+}) {
   return (
-    <div className="book-sheet" id="book-choice" popover="auto">
-      <div className="rounded-t-[1.75rem] border border-[#e6d5b4] bg-[#fbf6ef] px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-18px_50px_rgba(32,26,23,0.16)] sm:w-[26rem] sm:rounded-[1.75rem] sm:px-7 sm:pb-7 sm:pt-6 sm:shadow-[0_24px_60px_rgba(32,26,23,0.18)]">
+    <a
+      className={className}
+      href="#book-choice"
+      onClick={(event) => {
+        event.preventDefault();
+        onBook();
+      }}
+    >
+      {children}
+    </a>
+  );
+}
+
+function BookChoiceSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  return (
+    <div className={`book-overlay fixed inset-0 z-[80] items-end justify-center bg-[#1c100e]/45 sm:items-center sm:p-6${open ? " is-open" : ""}`} id="book-choice">
+      <a
+        aria-label="Close"
+        className="absolute inset-0"
+        href="#about"
+        onClick={(event) => {
+          event.preventDefault();
+          onClose();
+        }}
+      />
+      <div
+        aria-labelledby="book-choice-title"
+        aria-modal="true"
+        className="relative z-10 w-full rounded-t-[1.75rem] border border-[#e6d5b4] bg-[#fbf6ef] px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-18px_50px_rgba(32,26,23,0.16)] sm:w-[26rem] sm:rounded-[1.75rem] sm:px-7 sm:pb-7 sm:pt-6 sm:shadow-[0_24px_60px_rgba(32,26,23,0.18)]"
+        role="dialog"
+      >
         <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-[#e4c98a] sm:hidden" aria-hidden />
         <div className="mb-5 flex items-start justify-between gap-4">
           <div>
             <p className="font-label-caps text-[10px] uppercase tracking-[0.28em] text-[#8a6232]">Book now</p>
-            <h2 className="mt-2 font-title-editorial text-[1.85rem] italic leading-[1.05] text-[#3c1418]">
+            <h2 className="mt-2 font-title-editorial text-[1.85rem] italic leading-[1.05] text-[#3c1418]" id="book-choice-title">
               How would you like to reach us?
             </h2>
           </div>
-          <button
+          <a
             aria-label="Close"
             className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#e6d5b4] text-[#3c1418]"
-            popoverTarget="book-choice"
-            type="button"
+            href="#about"
+            onClick={(event) => {
+              event.preventDefault();
+              onClose();
+            }}
           >
             <span className="material-symbols-outlined text-[18px]">close</span>
-          </button>
+          </a>
         </div>
         <BookChoices />
       </div>
@@ -166,6 +206,7 @@ function BookChoicePopover() {
 
 export function AureliaSite() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [bookingOpen, setBookingOpen] = useState(false);
   const [playing, setPlaying] = useState(false);
   const playerRef = useRef<YTPlayer | null>(null);
   const wantsPlay = useRef(true);
@@ -274,6 +315,24 @@ export function AureliaSite() {
     player.playVideo();
   }
 
+  function openBooking() {
+    setMenuOpen(false);
+    setBookingOpen(true);
+  }
+
+  useEffect(() => {
+    if (!bookingOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setBookingOpen(false);
+    };
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [bookingOpen]);
+
   useEffect(() => {
     if (!menuOpen) return;
     const onKey = (event: KeyboardEvent) => {
@@ -319,14 +378,13 @@ export function AureliaSite() {
           <nav className="hidden min-w-0 items-center gap-space-sm xl:flex 2xl:gap-space-md">
             {nav.map((link) =>
               link.href === "#book" ? (
-                <button
+                <BookButton
                   key={link.label}
                   className="relative bg-transparent py-space-xs font-label-caps text-label-caps uppercase text-on-surface-variant transition-colors after:absolute after:bottom-0 after:left-0 after:h-[1px] after:w-0 after:bg-secondary after:transition-all hover:text-on-surface hover:after:w-full"
-                  popoverTarget="book-choice"
-                  type="button"
+                  onBook={openBooking}
                 >
                   {link.label}
-                </button>
+                </BookButton>
               ) : (
                 <a
                   key={link.label}
@@ -353,13 +411,12 @@ export function AureliaSite() {
               <span className="material-symbols-outlined text-[16px]">photo_camera</span>
               <span>{site.instagram}</span>
             </a>
-            <button
+            <BookButton
               className="hidden items-center justify-center rounded-lg bg-primary px-space-md py-space-xs font-label-caps text-label-caps uppercase tracking-wider text-on-primary shadow-[0_4px_14px_rgba(0,0,0,0.06)] transition-all hover:-translate-y-[1px] hover:bg-inverse-surface hover:text-inverse-on-surface xl:inline-flex"
-              popoverTarget="book-choice"
-              type="button"
+              onBook={openBooking}
             >
               Book Now
-            </button>
+            </BookButton>
             <img
               alt="Bonafide Makeover"
               className="hidden h-8 w-8 rounded-full object-cover shadow-[0_0_0_1px_rgba(118,89,55,0.2)] sm:block"
@@ -381,15 +438,13 @@ export function AureliaSite() {
             <div className="flex flex-col">
               {nav.map((link) =>
                 link.href === "#book" ? (
-                  <button
+                  <BookButton
                     key={link.label}
                     className="border-b border-outline-variant/30 bg-transparent py-4 text-left font-label-caps text-label-caps uppercase tracking-widest text-on-surface"
-                    popoverTarget="book-choice"
-                    type="button"
-                    onClick={closeMenu}
+                    onBook={openBooking}
                   >
                     {link.label}
-                  </button>
+                  </BookButton>
                 ) : (
                   <a
                     key={link.label}
@@ -417,14 +472,12 @@ export function AureliaSite() {
             >
               {site.phone}
             </a>
-            <button
+            <BookButton
               className="mt-5 flex w-full items-center justify-center rounded-lg bg-primary px-space-md py-4 font-label-caps text-label-caps uppercase tracking-wider text-on-primary"
-              popoverTarget="book-choice"
-              type="button"
-              onClick={closeMenu}
+              onBook={openBooking}
             >
               Book Now
-            </button>
+            </BookButton>
           </nav>
         )}
       </header>
@@ -455,13 +508,12 @@ export function AureliaSite() {
                   Bridal, traditional, and occasion makeup for Kumasi women who want polished skin, defined eyes, and a finish that holds through heat, tears, and every photo.
                 </p>
                 <div className="pt-space-xs flex flex-wrap items-center gap-space-md">
-                  <button
+                  <BookButton
                     className="inline-flex items-center justify-center px-space-xl py-space-sm bg-primary text-on-primary font-label-caps text-label-caps uppercase tracking-wider rounded-lg shadow-md hover:bg-inverse-surface hover:text-inverse-on-surface transform hover:-translate-y-[2px] transition-all"
-                    popoverTarget="book-choice"
-                    type="button"
+                    onBook={openBooking}
                   >
                     Book Your Date
-                  </button>
+                  </BookButton>
                   <a
                     className="inline-flex items-center gap-space-xs px-space-lg py-space-sm bg-surface-container text-on-surface font-label-caps text-label-caps uppercase tracking-wider rounded-lg hover:bg-surface-container-high transition-all"
                     href="#portfolio"
@@ -534,7 +586,7 @@ export function AureliaSite() {
 
           <ChristmasSpecial />
 
-          <FeaturedPortfolio />
+          <FeaturedPortfolio onBook={openBooking} />
 
           <PortfolioGallery />
 
@@ -564,14 +616,13 @@ export function AureliaSite() {
                   </div>
                 ))}
               </div>
-              <button
+              <BookButton
                 className="inline-flex items-center gap-space-xs self-start bg-transparent font-label-caps text-label-caps uppercase tracking-wider text-secondary transition-colors hover:text-on-surface"
-                popoverTarget="book-choice"
-                type="button"
+                onBook={openBooking}
               >
                 <span>Check your date</span>
                 <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
-              </button>
+              </BookButton>
             </div>
           </section>
 
@@ -761,7 +812,7 @@ export function AureliaSite() {
         </div>
       </main>
 
-      <BookChoicePopover />
+      <BookChoiceSheet open={bookingOpen} onClose={() => setBookingOpen(false)} />
 
       <div className="pointer-events-none fixed -left-[9999px] top-0 h-[200px] w-[200px]" aria-hidden>
         <div id="fastcar-player" />
@@ -795,7 +846,7 @@ export function AureliaSite() {
         </div>
       </aside>
 
-      <footer className="w-full bg-surface-container-low mt-space-3xl">
+      <footer className="mt-space-3xl w-full bg-surface-container-low pb-28 sm:pb-16">
         <div className="w-full bg-surface-container py-space-md overflow-hidden">
           <div className="max-w-[1360px] mx-auto px-margin-mobile lg:px-margin-desktop flex flex-wrap items-center justify-between gap-space-md">
             <div className="flex items-center gap-space-xs">
@@ -850,13 +901,12 @@ export function AureliaSite() {
                 <a className="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" href="#location">
                   Location
                 </a>
-                <button
+                <BookButton
                   className="bg-transparent text-left font-body-sm text-body-sm text-on-surface-variant transition-colors hover:text-on-surface"
-                  popoverTarget="book-choice"
-                  type="button"
+                  onBook={openBooking}
                 >
                   Book
-                </button>
+                </BookButton>
               </div>
             </div>
             <div className="md:col-span-3 flex flex-col gap-space-sm">
@@ -880,13 +930,12 @@ export function AureliaSite() {
               <a className="font-label-caps text-label-caps uppercase text-on-surface-variant hover:text-on-surface transition-colors" href={site.instagramUrl} rel="noopener noreferrer" target="_blank">
                 Instagram
               </a>
-              <button
+              <BookButton
                 className="font-label-caps text-label-caps uppercase text-secondary hover:text-on-surface transition-colors"
-                popoverTarget="book-choice"
-                type="button"
+                onBook={openBooking}
               >
                 Book Now
-              </button>
+              </BookButton>
             </div>
           </div>
         </div>

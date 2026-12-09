@@ -5,7 +5,7 @@ import { images } from "@/lib/images";
 
 type PortfolioFilter = "all" | "editorial" | "bridal" | "glow";
 
-export function FeaturedPortfolio() {
+export function FeaturedPortfolio({ onBook }: { onBook: () => void }) {
   const [filter, setFilter] = useState<PortfolioFilter>("all");
   const visible = (item: Exclude<PortfolioFilter, "all">) =>
     filter === "all" || filter === item;
@@ -205,14 +205,17 @@ export function FeaturedPortfolio() {
                   </p>
                 </div>
                 <div className="pt-space-sm">
-                  <button
+                  <a
                     className="inline-flex items-center gap-space-xs bg-transparent font-label-caps text-label-caps uppercase text-secondary transition-colors hover:text-on-surface"
-                    popoverTarget="book-choice"
-                    type="button"
+                    href="#book-choice"
+                    onClick={(event) => {
+                      event.preventDefault();
+                      onBook();
+                    }}
                   >
                     <span>Book this look</span>
                     <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
-                  </button>
+                  </a>
                 </div>
               </div>
             </div>
