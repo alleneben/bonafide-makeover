@@ -31,6 +31,12 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              `document.addEventListener("pointerdown",function(e){var n=e.target;if(!n||!n.closest)return;if(!n.closest("label[for='book-open']"))return;var box=document.getElementById("book-open");if(!box)return;e.preventDefault();box.checked=!box.checked;},true);document.addEventListener("click",function(e){var n=e.target;if(!n||!n.closest)return;if(n.closest("label[for='book-open']"))e.preventDefault();},true);`,
+          }}
+        />
         {children}
       </body>
     </html>

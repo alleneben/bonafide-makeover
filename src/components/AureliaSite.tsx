@@ -140,38 +140,23 @@ function BookChoices() {
 function BookButton({
   className,
   children,
-  onBook,
+  onClick,
 }: {
   className?: string;
   children: ReactNode;
-  onBook: () => void;
+  onClick?: () => void;
 }) {
   return (
-    <a
-      className={className}
-      href="#book-choice"
-      onClick={(event) => {
-        event.preventDefault();
-        onBook();
-      }}
-    >
+    <label className={className} htmlFor="book-open" role="button" onPointerDown={onClick}>
       {children}
-    </a>
+    </label>
   );
 }
 
-function BookChoiceSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+function BookChoiceSheet() {
   return (
-    <div className={`book-overlay fixed inset-0 z-[80] items-end justify-center bg-[#1c100e]/45 sm:items-center sm:p-6${open ? " is-open" : ""}`} id="book-choice">
-      <a
-        aria-label="Close"
-        className="absolute inset-0"
-        href="#about"
-        onClick={(event) => {
-          event.preventDefault();
-          onClose();
-        }}
-      />
+    <div className="book-overlay fixed inset-0 z-[80] items-end justify-center bg-[#1c100e]/45 sm:items-center sm:p-6" id="book-choice">
+      <label aria-label="Close" className="absolute inset-0" htmlFor="book-open" role="button" />
       <div
         aria-labelledby="book-choice-title"
         aria-modal="true"
@@ -186,17 +171,14 @@ function BookChoiceSheet({ open, onClose }: { open: boolean; onClose: () => void
               How would you like to reach us?
             </h2>
           </div>
-          <a
+          <label
             aria-label="Close"
             className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#e6d5b4] text-[#3c1418]"
-            href="#about"
-            onClick={(event) => {
-              event.preventDefault();
-              onClose();
-            }}
+            htmlFor="book-open"
+            role="button"
           >
             <span className="material-symbols-outlined text-[18px]">close</span>
-          </a>
+          </label>
         </div>
         <BookChoices />
       </div>
@@ -206,7 +188,6 @@ function BookChoiceSheet({ open, onClose }: { open: boolean; onClose: () => void
 
 export function AureliaSite() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [bookingOpen, setBookingOpen] = useState(false);
   const [playing, setPlaying] = useState(false);
   const playerRef = useRef<YTPlayer | null>(null);
   const wantsPlay = useRef(true);
@@ -285,9 +266,16 @@ export function AureliaSite() {
 
     function resumeIfBlocked(event: Event) {
       const target = event.target;
-      if (target instanceof Element && target.closest("[data-playback]")) return;
+      if (
+        target instanceof Element &&
+        target.closest("[data-playback], label[for='book-open'], #book-choice")
+      ) {
+        return;
+      }
       if (userPaused.current) return;
-      startTrack();
+      window.setTimeout(() => {
+        if (!userPaused.current) startTrack();
+      }, 0);
     }
 
     window.addEventListener("pointerdown", resumeIfBlocked);
@@ -315,23 +303,15 @@ export function AureliaSite() {
     player.playVideo();
   }
 
-  function openBooking() {
-    setMenuOpen(false);
-    setBookingOpen(true);
-  }
-
   useEffect(() => {
-    if (!bookingOpen) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setBookingOpen(false);
+      if (event.key !== "Escape") return;
+      const box = document.getElementById("book-open") as HTMLInputElement | null;
+      if (box?.checked) box.checked = false;
     };
-    document.body.style.overflow = "hidden";
     window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = "";
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [bookingOpen]);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -352,6 +332,7 @@ export function AureliaSite() {
 
   return (
     <>
+      <input aria-hidden="true" className="book-toggle" id="book-open" tabIndex={-1} type="checkbox" />
       <header className="fixed top-0 left-0 right-0 z-50 bg-surface/85 backdrop-blur-xl shadow-[0_1px_12px_rgba(32,26,23,0.03)]">
         <a
           className="flex h-9 w-full items-center justify-center bg-[#3c1418] px-4 text-center font-label-caps text-[10px] uppercase tracking-[0.14em] text-[#f6ead2] sm:text-[11px] sm:tracking-[0.18em]"
@@ -381,7 +362,6 @@ export function AureliaSite() {
                 <BookButton
                   key={link.label}
                   className="relative bg-transparent py-space-xs font-label-caps text-label-caps uppercase text-on-surface-variant transition-colors after:absolute after:bottom-0 after:left-0 after:h-[1px] after:w-0 after:bg-secondary after:transition-all hover:text-on-surface hover:after:w-full"
-                  onBook={openBooking}
                 >
                   {link.label}
                 </BookButton>
@@ -413,7 +393,6 @@ export function AureliaSite() {
             </a>
             <BookButton
               className="hidden items-center justify-center rounded-lg bg-primary px-space-md py-space-xs font-label-caps text-label-caps uppercase tracking-wider text-on-primary shadow-[0_4px_14px_rgba(0,0,0,0.06)] transition-all hover:-translate-y-[1px] hover:bg-inverse-surface hover:text-inverse-on-surface xl:inline-flex"
-              onBook={openBooking}
             >
               Book Now
             </BookButton>
@@ -441,7 +420,7 @@ export function AureliaSite() {
                   <BookButton
                     key={link.label}
                     className="border-b border-outline-variant/30 bg-transparent py-4 text-left font-label-caps text-label-caps uppercase tracking-widest text-on-surface"
-                    onBook={openBooking}
+                    onClick={closeMenu}
                   >
                     {link.label}
                   </BookButton>
@@ -474,7 +453,7 @@ export function AureliaSite() {
             </a>
             <BookButton
               className="mt-5 flex w-full items-center justify-center rounded-lg bg-primary px-space-md py-4 font-label-caps text-label-caps uppercase tracking-wider text-on-primary"
-              onBook={openBooking}
+              onClick={closeMenu}
             >
               Book Now
             </BookButton>
@@ -510,7 +489,6 @@ export function AureliaSite() {
                 <div className="pt-space-xs flex flex-wrap items-center gap-space-md">
                   <BookButton
                     className="inline-flex items-center justify-center px-space-xl py-space-sm bg-primary text-on-primary font-label-caps text-label-caps uppercase tracking-wider rounded-lg shadow-md hover:bg-inverse-surface hover:text-inverse-on-surface transform hover:-translate-y-[2px] transition-all"
-                    onBook={openBooking}
                   >
                     Book Your Date
                   </BookButton>
@@ -586,7 +564,7 @@ export function AureliaSite() {
 
           <ChristmasSpecial />
 
-          <FeaturedPortfolio onBook={openBooking} />
+          <FeaturedPortfolio />
 
           <PortfolioGallery />
 
@@ -618,7 +596,6 @@ export function AureliaSite() {
               </div>
               <BookButton
                 className="inline-flex items-center gap-space-xs self-start bg-transparent font-label-caps text-label-caps uppercase tracking-wider text-secondary transition-colors hover:text-on-surface"
-                onBook={openBooking}
               >
                 <span>Check your date</span>
                 <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
@@ -812,7 +789,7 @@ export function AureliaSite() {
         </div>
       </main>
 
-      <BookChoiceSheet open={bookingOpen} onClose={() => setBookingOpen(false)} />
+      <BookChoiceSheet />
 
       <div className="pointer-events-none fixed -left-[9999px] top-0 h-[200px] w-[200px]" aria-hidden>
         <div id="fastcar-player" />
@@ -903,7 +880,6 @@ export function AureliaSite() {
                 </a>
                 <BookButton
                   className="bg-transparent text-left font-body-sm text-body-sm text-on-surface-variant transition-colors hover:text-on-surface"
-                  onBook={openBooking}
                 >
                   Book
                 </BookButton>
@@ -932,7 +908,6 @@ export function AureliaSite() {
               </a>
               <BookButton
                 className="font-label-caps text-label-caps uppercase text-secondary hover:text-on-surface transition-colors"
-                onBook={openBooking}
               >
                 Book Now
               </BookButton>
