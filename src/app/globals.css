@@ -15,6 +15,11 @@
     overscroll-behavior: none;
   }
 
+  a,
+  button {
+    touch-action: manipulation;
+  }
+
   main > :first-child {
     margin-top: 0 !important;
   }

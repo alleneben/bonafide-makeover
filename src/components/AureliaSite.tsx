@@ -233,7 +233,7 @@ export function AureliaSite() {
 
     function resumeIfBlocked(event: Event) {
       const target = event.target;
-      if (target instanceof Element && target.closest("[data-playback], a[href='#book']")) return;
+      if (target instanceof Element && target.closest("[data-playback], a[href^='#']")) return;
       if (userPaused.current) return;
       startTrack();
     }
@@ -268,10 +268,8 @@ export function AureliaSite() {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") setMenuOpen(false);
     };
-    document.body.style.overflow = "hidden";
     window.addEventListener("keydown", onKey);
     return () => {
-      document.body.style.overflow = "";
       window.removeEventListener("keydown", onKey);
     };
   }, [menuOpen]);
@@ -282,6 +280,7 @@ export function AureliaSite() {
 
   return (
     <>
+      <div id="top" />
       <header className="fixed top-0 left-0 right-0 z-50 bg-surface/85 backdrop-blur-xl shadow-[0_1px_12px_rgba(32,26,23,0.03)]">
         <a
           className="flex h-9 w-full items-center justify-center bg-[#3c1418] px-4 text-center font-label-caps text-[10px] uppercase tracking-[0.14em] text-[#f6ead2] sm:text-[11px] sm:tracking-[0.18em]"
@@ -341,7 +340,7 @@ export function AureliaSite() {
               <span>{site.instagram}</span>
             </a>
             <BookButton
-              className="hidden items-center justify-center rounded-lg bg-primary px-space-md py-space-xs font-label-caps text-label-caps uppercase tracking-wider text-on-primary shadow-[0_4px_14px_rgba(0,0,0,0.06)] transition-all hover:-translate-y-[1px] hover:bg-inverse-surface hover:text-inverse-on-surface xl:inline-flex"
+              className="hidden items-center justify-center rounded-lg bg-primary px-space-md py-space-xs font-label-caps text-label-caps uppercase tracking-wider text-on-primary shadow-[0_4px_14px_rgba(0,0,0,0.06)] transition-colors hover:bg-inverse-surface hover:text-inverse-on-surface xl:inline-flex"
             >
               Book Now
             </BookButton>
@@ -437,7 +436,7 @@ export function AureliaSite() {
                 </p>
                 <div className="pt-space-xs flex flex-wrap items-center gap-space-md">
                   <BookButton
-                    className="inline-flex items-center justify-center px-space-xl py-space-sm bg-primary text-on-primary font-label-caps text-label-caps uppercase tracking-wider rounded-lg shadow-md hover:bg-inverse-surface hover:text-inverse-on-surface transform hover:-translate-y-[2px] transition-all"
+                    className="inline-flex items-center justify-center px-space-xl py-space-sm bg-primary text-on-primary font-label-caps text-label-caps uppercase tracking-wider rounded-lg shadow-md hover:bg-inverse-surface hover:text-inverse-on-surface transition-colors"
                   >
                     Book Your Date
                   </BookButton>
@@ -769,6 +768,15 @@ export function AureliaSite() {
           <span className="material-symbols-outlined text-[16px]">volume_up</span>
         </div>
       </aside>
+
+      <a
+        aria-label="Back to top"
+        className="fixed bottom-28 right-4 z-40 inline-flex items-center gap-1 rounded-full bg-[#3c1418] px-3.5 py-2.5 font-label-caps text-[11px] uppercase tracking-[0.14em] text-[#f6ead2] shadow-[0_8px_24px_rgba(60,20,24,0.28)]"
+        href="#top"
+      >
+        <span className="material-symbols-outlined text-[18px]">arrow_upward</span>
+        Up
+      </a>
 
       <footer className="mt-space-3xl w-full bg-surface-container-low pb-28 sm:pb-16">
         <div className="w-full bg-surface-container py-space-md overflow-hidden">
