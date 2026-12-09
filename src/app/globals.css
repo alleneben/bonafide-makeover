@@ -77,36 +77,6 @@
   opacity: 0 !important;
 }
 
-.book-toggle {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 0;
-  height: 0;
-  margin: 0;
-  opacity: 0;
-  pointer-events: none;
-  appearance: none;
-}
-
-label[for="book-open"] {
-  cursor: pointer;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.book-overlay {
-  display: none;
-}
-
-html:has(#book-open:checked) .book-overlay {
-  display: flex;
-}
-
-html:has(#book-open:checked) {
-  overflow: hidden;
-}
-
 .material-symbols-outlined {
   font-variation-settings:
     "FILL" 0,
@@ -223,40 +193,10 @@ html:has(#book-open:checked) {
 .gallery-header-line,
 .gallery-header-title,
 .gallery-header-copy,
-.gallery-header-tabs {
-  opacity: 0;
-  transform: translateY(18px);
-}
-
-.gallery-header.is-in .gallery-header-line {
-  animation: galleryHeaderFade 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.05s forwards;
-}
-
-.gallery-header.is-in .gallery-header-line > span:first-child {
-  animation: galleryLineGrow 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
-  transform-origin: left center;
-}
-
-.gallery-header.is-in .gallery-header-title {
-  animation: galleryHeaderFade 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
-}
-
-.gallery-header.is-in .gallery-header-copy {
-  animation: galleryHeaderFade 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.28s forwards;
-}
-
-.gallery-header.is-in .gallery-header-tabs {
-  animation: galleryHeaderFade 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.35s forwards;
-}
-
+.gallery-header-tabs,
 .gallery-mosaic-item {
-  opacity: 0;
-  transform: translateY(28px);
-}
-
-.gallery-mosaic-item.is-visible {
-  animation: galleryReveal 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  animation-delay: var(--gallery-delay, 0ms);
+  opacity: 1;
+  transform: none;
 }
 
 .gallery-mosaic-img {

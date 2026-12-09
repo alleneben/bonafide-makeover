@@ -25,17 +25,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${jakarta.variable} ${playfair.variable} scroll-smooth`}>
+    <html lang="en" className={`${jakarta.variable} ${playfair.variable}`}>
       <body className="bg-surface font-body-md text-body-md text-on-surface antialiased selection:bg-secondary-container selection:text-on-secondary-container">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
-        <script
-          dangerouslySetInnerHTML={{
-            __html:
-              `document.addEventListener("pointerdown",function(e){var n=e.target;if(!n||!n.closest)return;if(!n.closest("label[for='book-open']"))return;var box=document.getElementById("book-open");if(!box)return;e.preventDefault();box.checked=!box.checked;},true);document.addEventListener("click",function(e){var n=e.target;if(!n||!n.closest)return;if(n.closest("label[for='book-open']"))e.preventDefault();},true);`,
-          }}
         />
         {children}
       </body>

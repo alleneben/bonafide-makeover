@@ -147,42 +147,9 @@ function BookButton({
   onClick?: () => void;
 }) {
   return (
-    <label className={className} htmlFor="book-open" role="button" onPointerDown={onClick}>
+    <a className={className} href="#book" onClick={onClick}>
       {children}
-    </label>
-  );
-}
-
-function BookChoiceSheet() {
-  return (
-    <div className="book-overlay fixed inset-0 z-[80] items-end justify-center bg-[#1c100e]/45 sm:items-center sm:p-6" id="book-choice">
-      <label aria-label="Close" className="absolute inset-0" htmlFor="book-open" role="button" />
-      <div
-        aria-labelledby="book-choice-title"
-        aria-modal="true"
-        className="relative z-10 w-full rounded-t-[1.75rem] border border-[#e6d5b4] bg-[#fbf6ef] px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-18px_50px_rgba(32,26,23,0.16)] sm:w-[26rem] sm:rounded-[1.75rem] sm:px-7 sm:pb-7 sm:pt-6 sm:shadow-[0_24px_60px_rgba(32,26,23,0.18)]"
-        role="dialog"
-      >
-        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-[#e4c98a] sm:hidden" aria-hidden />
-        <div className="mb-5 flex items-start justify-between gap-4">
-          <div>
-            <p className="font-label-caps text-[10px] uppercase tracking-[0.28em] text-[#8a6232]">Book now</p>
-            <h2 className="mt-2 font-title-editorial text-[1.85rem] italic leading-[1.05] text-[#3c1418]" id="book-choice-title">
-              How would you like to reach us?
-            </h2>
-          </div>
-          <label
-            aria-label="Close"
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#e6d5b4] text-[#3c1418]"
-            htmlFor="book-open"
-            role="button"
-          >
-            <span className="material-symbols-outlined text-[18px]">close</span>
-          </label>
-        </div>
-        <BookChoices />
-      </div>
-    </div>
+    </a>
   );
 }
 
@@ -266,16 +233,9 @@ export function AureliaSite() {
 
     function resumeIfBlocked(event: Event) {
       const target = event.target;
-      if (
-        target instanceof Element &&
-        target.closest("[data-playback], label[for='book-open'], #book-choice")
-      ) {
-        return;
-      }
+      if (target instanceof Element && target.closest("[data-playback], a[href='#book']")) return;
       if (userPaused.current) return;
-      window.setTimeout(() => {
-        if (!userPaused.current) startTrack();
-      }, 0);
+      startTrack();
     }
 
     window.addEventListener("pointerdown", resumeIfBlocked);
@@ -304,16 +264,6 @@ export function AureliaSite() {
   }
 
   useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      const box = document.getElementById("book-open") as HTMLInputElement | null;
-      if (box?.checked) box.checked = false;
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
-
-  useEffect(() => {
     if (!menuOpen) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") setMenuOpen(false);
@@ -332,7 +282,6 @@ export function AureliaSite() {
 
   return (
     <>
-      <input aria-hidden="true" className="book-toggle" id="book-open" tabIndex={-1} type="checkbox" />
       <header className="fixed top-0 left-0 right-0 z-50 bg-surface/85 backdrop-blur-xl shadow-[0_1px_12px_rgba(32,26,23,0.03)]">
         <a
           className="flex h-9 w-full items-center justify-center bg-[#3c1418] px-4 text-center font-label-caps text-[10px] uppercase tracking-[0.14em] text-[#f6ead2] sm:text-[11px] sm:tracking-[0.18em]"
@@ -738,11 +687,11 @@ export function AureliaSite() {
             </div>
           </section>
 
-          <section className="w-full px-margin-mobile lg:px-margin-desktop py-space-xl lg:py-space-3xl" id="book">
+          <section className="w-full scroll-mt-[7.25rem] px-margin-mobile py-space-xl lg:px-margin-desktop lg:py-space-3xl" id="book">
             <div className="max-w-[1360px] mx-auto bg-surface-container-high/60 rounded-2xl p-5 sm:p-space-lg lg:p-space-3xl shadow-lg relative overflow-hidden">
               <div className="absolute top-0 right-0 w-96 h-96 bg-secondary-container/30 rounded-full blur-[90px] pointer-events-none" />
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-start relative z-10">
-                <div className="lg:col-span-5 space-y-space-md">
+                <div className="order-2 space-y-space-md lg:order-1 lg:col-span-5">
                   <div className="flex items-center gap-space-xs">
                     <span className="material-symbols-outlined text-secondary text-[20px]">calendar_month</span>
                     <span className="font-label-caps text-label-caps uppercase text-secondary tracking-widest">Bookings</span>
@@ -774,7 +723,7 @@ export function AureliaSite() {
                   </div>
                 </div>
 
-                <div className="lg:col-span-7 flex flex-col justify-center gap-4 rounded-2xl border border-[#e6d5b4]/70 bg-[#fbf6ef] p-5 shadow-sm sm:p-space-lg">
+                <div className="order-1 flex flex-col justify-center gap-4 rounded-2xl border border-[#e6d5b4]/70 bg-[#fbf6ef] p-5 shadow-sm sm:p-space-lg lg:order-2 lg:col-span-7">
                   <div>
                     <p className="font-label-caps text-[10px] uppercase tracking-[0.28em] text-[#8a6232]">Choose how to book</p>
                     <p className="mt-2 font-title-editorial text-[1.65rem] italic leading-tight text-[#3c1418]">
@@ -788,8 +737,6 @@ export function AureliaSite() {
           </section>
         </div>
       </main>
-
-      <BookChoiceSheet />
 
       <div className="pointer-events-none fixed -left-[9999px] top-0 h-[200px] w-[200px]" aria-hidden>
         <div id="fastcar-player" />

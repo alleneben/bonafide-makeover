@@ -205,14 +205,13 @@ export function FeaturedPortfolio() {
                   </p>
                 </div>
                 <div className="pt-space-sm">
-                  <label
+                  <a
                     className="inline-flex items-center gap-space-xs bg-transparent font-label-caps text-label-caps uppercase text-secondary transition-colors hover:text-on-surface"
-                    htmlFor="book-open"
-                    role="button"
+                    href="#book"
                   >
                     <span>Book this look</span>
                     <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
-                  </label>
+                  </a>
                 </div>
               </div>
             </div>
