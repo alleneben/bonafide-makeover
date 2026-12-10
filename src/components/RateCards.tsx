@@ -16,6 +16,15 @@ function RateSheet({ card }: { card: RateCard }) {
         </div>
 
         <div className="flex flex-col gap-space-lg p-space-xl lg:col-span-8 lg:p-space-2xl">
+          {card.comingSoon ? (
+            <div className="flex min-h-[220px] flex-col justify-center gap-space-sm">
+              <p className="font-label-caps text-[10px] uppercase tracking-[0.28em] text-[#8a6232]">The bridal list</p>
+              <p className="font-title-editorial text-[42px] italic leading-none text-[#6f1d2a] sm:text-[52px]">Coming soon</p>
+              <p className="max-w-md font-body-md text-body-md text-on-surface-variant">
+                White wedding and traditional ceremony prices are being set. Ask the studio and we will share the card with you.
+              </p>
+            </div>
+          ) : (
           <ul className="flex flex-col">
             {card.rates.map((rate) => (
               <li
@@ -32,9 +41,11 @@ function RateSheet({ card }: { card: RateCard }) {
               </li>
             ))}
           </ul>
+          )}
 
           {card.includes ? <p className="max-w-xl font-body-md text-body-md text-on-surface-variant">{card.includes}</p> : null}
 
+          {card.notes && card.notesTitle ? (
           <div className="rounded-xl border border-[#e6d5b4]/80 bg-white px-space-md py-space-md sm:px-space-lg">
             <p className="font-label-caps text-[10px] uppercase tracking-[0.22em] text-[#8a6232]">{card.notesTitle}</p>
             <ul className="mt-space-sm space-y-space-sm">
@@ -46,6 +57,7 @@ function RateSheet({ card }: { card: RateCard }) {
               ))}
             </ul>
           </div>
+          ) : null}
 
           <a
             className="inline-flex w-full items-center justify-center rounded-lg bg-[#3c1418] px-space-xl py-space-sm font-label-caps text-label-caps uppercase tracking-wider text-[#f8f1e4] transition-colors hover:bg-[#6f1d2a] sm:w-auto sm:self-start"
@@ -72,7 +84,7 @@ export function RateCards() {
           </div>
           <h2 className="font-headline-lg text-headline-lg-mobile text-on-surface lg:text-headline-lg">Rate cards</h2>
           <p className="font-body-md text-body-md text-on-surface-variant">
-            Clear prices for a studio sitting, a home call, or a christening.
+            Casual prices are listed now. The bridal card is on its way.
           </p>
         </div>
         <div className="flex flex-col gap-space-lg">

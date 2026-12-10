@@ -1,6 +1,6 @@
 /**
  * Rate cards. To change a price, edit the text below.
- * To add the bridal card, copy the casual block, rename it, and add it to this list.
+ * When the bridal prices are ready, set comingSoon to false and fill in rates.
  */
 export type RateLine = {
   name: string;
@@ -12,10 +12,11 @@ export type RateCard = {
   id: string;
   title: string;
   year: string;
+  comingSoon?: boolean;
   rates: RateLine[];
   includes?: string;
-  notesTitle: string;
-  notes: string[];
+  notesTitle?: string;
+  notes?: string[];
 };
 
 export const rateCards: RateCard[] = [
@@ -35,5 +36,12 @@ export const rateCards: RateCard[] = [
       "Walk-in hours at the studio are 9 AM to 6 PM. Time outside those hours carries an extra fee.",
       "Out-of-studio bookings do not include transport. The client covers travel, and the cost depends on the location.",
     ],
+  },
+  {
+    id: "bridal",
+    title: "Bridal",
+    year: "2026",
+    comingSoon: true,
+    rates: [],
   },
 ];
