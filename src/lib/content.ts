@@ -22,6 +22,7 @@ export const nav = [
   { href: "#christmas", label: "Christmas" },
   { href: "#portfolio", label: "Portfolio", current: true },
   { href: "#services", label: "Services" },
+  { href: "#rates", label: "Rates" },
   { href: "#about", label: "About" },
   { href: "#location", label: "Location" },
   { href: "#book", label: "Book" },

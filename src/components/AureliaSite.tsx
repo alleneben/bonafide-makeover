@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { nav, services, site, testimonials } from "@/lib/content";
 import { images } from "@/lib/images";
 import { ChristmasSpecial } from "@/components/ChristmasSpecial";
+import { RateCards } from "@/components/RateCards";
 import { FeaturedPortfolio } from "@/components/FeaturedPortfolio";
 import { PortfolioGallery } from "@/components/PortfolioGallery";
 
@@ -718,6 +719,8 @@ export function AureliaSite() {
             </div>
           </section>
 
+          <RateCards />
+
           <section className="w-full px-margin-mobile lg:px-margin-desktop py-space-2xl bg-surface-container-low">
             <div className="max-w-[1360px] mx-auto flex flex-col space-y-space-xl">
               <div className="text-center max-w-2xl mx-auto space-y-space-xxs">
@@ -996,6 +999,9 @@ export function AureliaSite() {
                 </a>
                 <a className="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" href="#services">
                   Services
+                </a>
+                <a className="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" href="#rates">
+                  Rates
                 </a>
                 <a className="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" href="#location">
                   Location
