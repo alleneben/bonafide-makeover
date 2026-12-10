@@ -38,6 +38,9 @@ declare global {
       PlayerState: { PLAYING: number; PAUSED: number; ENDED: number };
     };
     onYouTubeIframeAPIReady?: () => void;
+    __bonafidePlayCarol?: () => void;
+    __bonafideSyncCarol?: () => void;
+    __carolGliding?: boolean;
   }
 }
 
@@ -157,21 +160,58 @@ export function AureliaSite() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [playing, setPlaying] = useState(false);
   const playerRef = useRef<YTPlayer | null>(null);
-  const wantsPlay = useRef(true);
+  const wantsPlay = useRef(false);
   const userPaused = useRef(false);
   const playingRef = useRef(false);
+  const sectionActive = useRef(false);
+  const stopAutoScrollRef = useRef<() => void>(() => {});
 
   function markPlaying(next: boolean) {
     playingRef.current = next;
     setPlaying(next);
   }
 
+  function christmasVisible() {
+    const section = document.getElementById("christmas");
+    if (!section) return 0;
+    const rect = section.getBoundingClientRect();
+    const viewport = window.innerHeight || 1;
+    return Math.max(0, Math.min(rect.bottom, viewport) - Math.max(rect.top, 0));
+  }
+
+  function christmasOnScreen() {
+    const viewport = window.innerHeight || 1;
+    const visible = christmasVisible();
+    const enter = Math.min(220, viewport * 0.28);
+    const exit = Math.min(80, viewport * 0.12);
+    return visible >= (sectionActive.current ? exit : enter);
+  }
+
   function startTrack() {
+    if (userPaused.current) return;
+    if (!sectionActive.current && !window.__carolGliding) return;
+    wantsPlay.current = true;
+    if (playingRef.current) return;
     const player = playerRef.current;
-    if (!player || userPaused.current) return;
-    player.unMute();
-    player.setVolume(80);
-    player.playVideo();
+    if (!player) return;
+    try {
+      player.unMute();
+      player.setVolume(80);
+      player.playVideo();
+    } catch {
+      // The player is still starting.
+    }
+  }
+
+  function stopTrack() {
+    wantsPlay.current = false;
+    stopAutoScrollRef.current();
+    try {
+      playerRef.current?.pauseVideo();
+    } catch {
+      // The player is still starting.
+    }
+    markPlaying(false);
   }
 
   useEffect(() => {
@@ -182,7 +222,7 @@ export function AureliaSite() {
         width: "200",
         videoId: CHRISTMAS_TRACK_ID,
         playerVars: {
-          autoplay: 1,
+          autoplay: 0,
           controls: 0,
           disablekb: 1,
           fs: 0,
@@ -194,25 +234,86 @@ export function AureliaSite() {
           onReady: () => {
             const iframe = playerRef.current?.getIframe?.();
             iframe?.setAttribute("allow", "autoplay; encrypted-media");
-            startTrack();
+            if (!userPaused.current && (sectionActive.current || window.__carolGliding || wantsPlay.current)) startTrack();
           },
           onStateChange: (event) => {
             const state = event.data;
             if (state === window.YT?.PlayerState.PLAYING) {
-              if (userPaused.current) {
+              if (userPaused.current || (!sectionActive.current && !window.__carolGliding)) {
                 playerRef.current?.pauseVideo();
                 markPlaying(false);
+                stopAutoScroll();
                 return;
               }
               markPlaying(true);
+              startAutoScroll();
               return;
             }
             if (state === window.YT?.PlayerState.PAUSED || state === window.YT?.PlayerState.ENDED) {
+              stopAutoScroll();
               markPlaying(false);
             }
           },
         },
       });
+    }
+
+    let frame = 0;
+    let autoFrame = 0;
+    let autoActive = false;
+    let touching = false;
+    let userHeld = false;
+
+    function stopAutoScroll() {
+      autoActive = false;
+      if (autoFrame) cancelAnimationFrame(autoFrame);
+      autoFrame = 0;
+    }
+    stopAutoScrollRef.current = stopAutoScroll;
+
+    function carolScrollEnd() {
+      const section = document.getElementById("christmas");
+      const viewport = window.innerHeight || 1;
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - viewport);
+      if (!section) return window.scrollY;
+      const bottom = section.getBoundingClientRect().bottom + window.scrollY;
+      return Math.max(0, Math.min(maxScroll, bottom - viewport + 28));
+    }
+
+    function startAutoScroll() {
+      if (autoActive || touching) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (carolScrollEnd() - window.scrollY < 24) return;
+      autoActive = true;
+      document.documentElement.style.scrollBehavior = "auto";
+      const started = performance.now();
+      let last = 0;
+      function step(now: number) {
+        if (!autoActive || !playingRef.current) {
+          stopAutoScroll();
+          return;
+        }
+        if (now - started > 20000) {
+          stopAutoScroll();
+          return;
+        }
+        if (window.__carolGliding) {
+          autoFrame = requestAnimationFrame(step);
+          return;
+        }
+        if (!last) last = now;
+        const dt = Math.min(40, now - last);
+        last = now;
+        const gap = carolScrollEnd() - window.scrollY;
+        if (gap < 2) {
+          stopAutoScroll();
+          return;
+        }
+        const distance = Math.min(gap, (110 * dt) / 1000);
+        window.scrollTo(0, window.scrollY + distance);
+        autoFrame = requestAnimationFrame(step);
+      }
+      autoFrame = requestAnimationFrame(step);
     }
 
     if (window.YT?.Player) {
@@ -231,36 +332,102 @@ export function AureliaSite() {
       }
     }
 
-    function resumeIfBlocked(event: Event) {
-      const target = event.target;
-      if (target instanceof Element && target.closest("[data-playback], a[href^='#']")) return;
+    function syncCarol() {
+      frame = 0;
+      if (window.__carolGliding) return;
+      const active = christmasOnScreen();
+      if (!active) {
+        if (sectionActive.current || playingRef.current) {
+          sectionActive.current = false;
+          userPaused.current = false;
+          stopTrack();
+        }
+        return;
+      }
+      const entered = !sectionActive.current;
+      sectionActive.current = true;
+      if (entered) userPaused.current = false;
       if (userPaused.current) return;
       startTrack();
     }
 
-    window.addEventListener("pointerdown", resumeIfBlocked);
-    window.addEventListener("keydown", resumeIfBlocked);
+    function onGesture(event: Event) {
+      const target = event.target;
+      if (target instanceof Element && target.closest("[data-playback]")) return;
+      syncCarol();
+    }
+
+    function onScroll() {
+      if (frame) return;
+      frame = requestAnimationFrame(syncCarol);
+    }
+
+    window.__bonafidePlayCarol = () => {
+      userPaused.current = false;
+      sectionActive.current = true;
+      wantsPlay.current = true;
+      startTrack();
+    };
+    window.__bonafideSyncCarol = syncCarol;
+
+    function holdScreen() {
+      touching = true;
+      if (autoActive) userHeld = true;
+      stopAutoScroll();
+    }
+
+    function releaseScreen() {
+      touching = false;
+      if (userHeld) {
+        userHeld = false;
+        return;
+      }
+      if (playingRef.current) startAutoScroll();
+    }
+
+    syncCarol();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    window.addEventListener("pointerup", onGesture, true);
+    window.addEventListener("touchend", onGesture, true);
+    window.addEventListener("pointerdown", holdScreen, true);
+    window.addEventListener("pointerup", releaseScreen, true);
+    window.addEventListener("pointercancel", releaseScreen, true);
+    window.addEventListener("wheel", stopAutoScroll, { passive: true });
+    window.addEventListener("keydown", stopAutoScroll);
     return () => {
-      window.removeEventListener("pointerdown", resumeIfBlocked);
-      window.removeEventListener("keydown", resumeIfBlocked);
+      stopAutoScroll();
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      window.removeEventListener("pointerup", onGesture, true);
+      window.removeEventListener("touchend", onGesture, true);
+      window.removeEventListener("pointerdown", holdScreen, true);
+      window.removeEventListener("pointerup", releaseScreen, true);
+      window.removeEventListener("pointercancel", releaseScreen, true);
+      window.removeEventListener("wheel", stopAutoScroll);
+      window.removeEventListener("keydown", stopAutoScroll);
+      if (window.__bonafidePlayCarol) delete window.__bonafidePlayCarol;
+      if (window.__bonafideSyncCarol) delete window.__bonafideSyncCarol;
+      if (frame) cancelAnimationFrame(frame);
     };
   }, []);
 
   function togglePlayback() {
-    const player = playerRef.current;
+    if (!christmasOnScreen()) {
+      sectionActive.current = false;
+      stopTrack();
+      return;
+    }
+    sectionActive.current = true;
     if (playingRef.current) {
       userPaused.current = true;
       wantsPlay.current = false;
-      player?.pauseVideo();
-      markPlaying(false);
+      stopTrack();
       return;
     }
     userPaused.current = false;
     wantsPlay.current = true;
-    if (!player) return;
-    player.unMute();
-    player.setVolume(80);
-    player.playVideo();
+    startTrack();
   }
 
   useEffect(() => {
